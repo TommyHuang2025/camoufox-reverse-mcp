@@ -161,6 +161,14 @@ launch_browser(
 
 ASocks、Decodo、Proxy-Seller、IPRoyal 这类 provider 只要提供标准 HTTP(S) 或无认证 SOCKS5 endpoint，就用同一套 `server + username + password` 参数接入；provider 的国家、ASN、sticky session 等选择通常写在 provider 的用户名、密码或端口配置里。`socks5h://` / `socks4a://` 属于 curl/协议脚本常见写法，MCP 会在传给浏览器前分别规范化为 `socks5://` / `socks4://`。如果 provider 只给带认证的 SOCKS5，请先运行本地无认证链式代理，让浏览器连接 `socks5://127.0.0.1:<port>`。
 
+ASocks 注意事项：Pay-As-You-Go 动态列表通常先从 provider 列表 URL 取候选 endpoint，再预筛出口；国家和代理类型由列表请求控制，例如 `country=CN&type=res` 或 `country=CN&type=mob`。如果列表返回 HTTP 认证 endpoint，可直接用 MCP 的 `proxy + proxy_username + proxy_password`；如果返回带认证的 SOCKS5，或使用静态 unlimited SOCKS5 endpoint，请先通过本地无认证 SOCKS5 链式代理接入。动态列表候选可能有出口不可用或 GEO 不稳定的情况，不应直接把第一条交给浏览器。
+
+Decodo 注意事项：`gate.decodo.com:7000` 的国家、ASN、sticky session targeting 写在用户名里，例如 `user-...-country-cn-session-...` 或 `user-...-asn-9808-session-...`。浏览器任务推荐使用 Decodo 认证 SOCKS5 upstream + 本地无认证 SOCKS5 链式代理；HTTP 认证代理可以启动浏览器，但在实测中 country targeting 可能落到非目标国家，不应作为稳定 GEO 路径。
+
+Proxy-Seller 注意事项：项目中的 `PROXY_SELLER_PROXY_URL` 是 residential gateway 动态流量代理，形态为 `socks5://***:***@res.proxy-seller.com:10000`。国家和 sticky session 写在 login 后缀中，例如 `_c_CN_s_<id>_ttl_30m`；`_asn_9808` 可作为住宅网关的运营商 ASN targeting，但不是独立 Mobile 产品。认证 SOCKS5 需要本地无认证 SOCKS5 链式代理；同一 targeting 改为 HTTP 认证代理时可由 MCP 直连。
+
+IPRoyal 注意事项：项目中的 `IPROYAL_PROXY_URL` 是 residential gateway 动态流量代理，使用 dashboard/export 风格 `socks5://HOST:PORT:USER:PASS`。国家和 sticky session 写在 password 后缀中，例如 `_country-cn_session-<8位>_lifetime-1h`；这条 URL 只代表 residential，不包含 mobile / ISP / datacenter 切换。认证 SOCKS5 需要本地无认证 SOCKS5 链式代理，这是已验证的 Camoufox 路径；HTTP 认证代理可启动浏览器，但实测 country targeting 可能落到非目标国家。
+
 </details>
 
 <details>

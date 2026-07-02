@@ -170,6 +170,43 @@ them to `socks5://` / `socks4://` before passing the proxy to the browser.
 If a provider only exports authenticated SOCKS5, run a local no-auth chain proxy
 and point the browser at `socks5://127.0.0.1:<port>`.
 
+ASocks note: Pay-As-You-Go dynamic lists normally return candidate endpoints
+from a provider list URL, and the country/proxy type are selected in that list
+request, for example `country=CN&type=res` or `country=CN&type=mob`. If the
+list returns an authenticated HTTP endpoint, pass it through MCP's
+`proxy + proxy_username + proxy_password` fields. If it returns authenticated
+SOCKS5, or if you use a static unlimited SOCKS5 endpoint, expose it to the
+browser through a local no-auth SOCKS5 chain proxy. Preflight dynamic-list
+candidates before launching the browser; individual exits can be unavailable or
+GEO-unstable.
+
+Decodo note: country, ASN, and sticky-session targeting for
+`gate.decodo.com:7000` lives in the username, for example
+`user-...-country-cn-session-...` or `user-...-asn-9808-session-...`. For
+browser work, prefer Decodo authenticated SOCKS5 upstream plus a local no-auth
+SOCKS5 chain proxy. Authenticated HTTP proxy launches can start the browser, but
+observed country targeting may fall back to a non-target country and should not
+be treated as a stable GEO path.
+
+Proxy-Seller note: this project's `PROXY_SELLER_PROXY_URL` is a metered
+residential gateway URL, shaped like
+`socks5://***:***@res.proxy-seller.com:10000`. Put country and sticky-session
+targeting in the residential login suffix, for example
+`_c_CN_s_<id>_ttl_30m`. `_asn_9808` can be used as residential carrier ASN
+targeting and was verified with a China Mobile exit, but it is not the separate
+Proxy-Seller Mobile product. Authenticated SOCKS5 requires a local no-auth
+SOCKS5 chain proxy; authenticated HTTP with the same targeting can be passed
+directly to MCP.
+
+IPRoyal note: this project's `IPROYAL_PROXY_URL` is a metered residential
+gateway URL using the dashboard/export style
+`socks5://HOST:PORT:USER:PASS`. Put country and sticky-session targeting in the
+password suffix, for example `_country-cn_session-<8chars>_lifetime-1h`. This
+URL represents residential proxies only; it does not switch to mobile, ISP, or
+datacenter products. Authenticated SOCKS5 requires a local no-auth SOCKS5 chain
+proxy and is the verified Camoufox path. Authenticated HTTP can launch the
+browser, but observed country targeting may fall back to a non-target country.
+
 </details>
 
 <details>
